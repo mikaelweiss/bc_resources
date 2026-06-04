@@ -8,12 +8,11 @@ defmodule BcResourcesWeb.CoreComponents do
   with doc strings and declarative assigns. You may customize and style
   them in any way you want, based on your application growth and needs.
 
-  The foundation for styling is Tailwind CSS, a utility-first CSS framework,
-  augmented with daisyUI, a Tailwind CSS plugin that provides UI components
-  and themes. Here are useful references:
-
-    * [daisyUI](https://daisyui.com/docs/intro/) - a good place to get
-      started and see the available components.
+  The foundation for styling is Tailwind CSS, a utility-first CSS framework.
+  Components are styled with plain Tailwind utilities against the semantic
+  design tokens defined in `assets/css/app.css` (e.g. `bg-background`,
+  `text-muted-foreground`, `bg-primary`), in the spirit of shadcn/ui.
+  Here are useful references:
 
     * [Tailwind CSS](https://tailwindcss.com) - the foundational framework
       we build on. You will use it for layout, sizing, flexbox, grid, and
@@ -63,22 +62,34 @@ defmodule BcResourcesWeb.CoreComponents do
       id={@id}
       phx-click={JS.push("lv:clear-flash", value: %{key: @kind}) |> hide("##{@id}")}
       role="alert"
-      class="toast toast-top toast-end z-50"
+      class="fixed top-4 right-4 z-50"
       {@rest}
     >
       <div class={[
-        "alert w-80 sm:w-96 max-w-80 sm:max-w-96 text-wrap",
-        @kind == :info && "alert-info",
-        @kind == :error && "alert-error"
+        "flex w-80 max-w-[calc(100vw-2rem)] items-start gap-3 rounded-lg bg-card p-4",
+        "text-card-foreground shadow-lg ring-1 dark:shadow-none sm:w-96",
+        @kind == :info && "ring-black/5 dark:ring-white/10",
+        @kind == :error && "ring-destructive/40"
       ]}>
-        <.icon :if={@kind == :info} name="hero-information-circle" class="size-5 shrink-0" />
-        <.icon :if={@kind == :error} name="hero-exclamation-circle" class="size-5 shrink-0" />
-        <div>
+        <.icon
+          :if={@kind == :info}
+          name="hero-information-circle"
+          class="size-5 shrink-0 text-foreground/70"
+        />
+        <.icon
+          :if={@kind == :error}
+          name="hero-exclamation-circle"
+          class="size-5 shrink-0 text-destructive"
+        />
+        <div class="flex-1 text-sm">
           <p :if={@title} class="font-semibold">{@title}</p>
-          <p>{msg}</p>
+          <p class="text-pretty">{msg}</p>
         </div>
-        <div class="flex-1" />
-        <button type="button" class="group self-start cursor-pointer" aria-label={gettext("close")}>
+        <button
+          type="button"
+          class="group -m-1 shrink-0 cursor-pointer p-1"
+          aria-label={gettext("close")}
+        >
           <.icon name="hero-x-mark" class="size-5 opacity-40 group-hover:opacity-70" />
         </button>
       </div>
@@ -101,11 +112,20 @@ defmodule BcResourcesWeb.CoreComponents do
   slot :inner_block, required: true
 
   def button(%{rest: rest} = assigns) do
-    variants = %{"primary" => "btn-primary", nil => "btn-primary btn-soft"}
+    base =
+      "inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm " <>
+        "font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 " <>
+        "focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50"
+
+    variants = %{
+      "primary" => "bg-primary text-primary-foreground hover:bg-primary/90",
+      nil =>
+        "bg-muted text-foreground ring-1 ring-black/5 hover:bg-accent dark:ring-white/10"
+    }
 
     assigns =
       assign_new(assigns, :class, fn ->
-        ["btn", Map.fetch!(variants, assigns[:variant])]
+        [base, Map.fetch!(variants, assigns[:variant])]
       end)
 
     if rest[:href] || rest[:navigate] || rest[:patch] do
@@ -212,8 +232,8 @@ defmodule BcResourcesWeb.CoreComponents do
       end)
 
     ~H"""
-    <div class="fieldset mb-2">
-      <label for={@id}>
+    <div class="mb-4">
+      <label for={@id} class="flex items-center gap-2 text-sm text-foreground">
         <input
           type="hidden"
           name={@name}
@@ -221,17 +241,16 @@ defmodule BcResourcesWeb.CoreComponents do
           disabled={@rest[:disabled]}
           form={@rest[:form]}
         />
-        <span class="label">
-          <input
-            type="checkbox"
-            id={@id}
-            name={@name}
-            value="true"
-            checked={@checked}
-            class={@class || "checkbox checkbox-sm"}
-            {@rest}
-          />{@label}
-        </span>
+        <input
+          type="checkbox"
+          id={@id}
+          name={@name}
+          value="true"
+          checked={@checked}
+          class={@class || "size-5 shrink-0 rounded accent-primary sm:size-4"}
+          {@rest}
+        />
+        {@label}
       </label>
       <.error :for={msg <- @errors}>{msg}</.error>
     </div>
@@ -240,19 +259,36 @@ defmodule BcResourcesWeb.CoreComponents do
 
   def input(%{type: "select"} = assigns) do
     ~H"""
-    <div class="fieldset mb-2">
-      <label for={@id}>
-        <span :if={@label} class="label mb-1">{@label}</span>
-        <select
-          id={@id}
-          name={@name}
-          class={[@class || "w-full select", @errors != [] && (@error_class || "select-error")]}
-          multiple={@multiple}
-          {@rest}
-        >
-          <option :if={@prompt} value="">{@prompt}</option>
-          {Phoenix.HTML.Form.options_for_select(@options, @value)}
-        </select>
+    <div class="mb-4">
+      <label for={@id} class="block">
+        <span :if={@label} class="mb-1.5 block text-sm font-medium text-foreground">{@label}</span>
+        <div class="inline-grid w-full grid-cols-[1fr_--spacing(8)]">
+          <select
+            id={@id}
+            name={@name}
+            class={[
+              "col-span-full row-start-1 appearance-none rounded-md bg-background py-2 pr-8 pl-3",
+              "text-base text-foreground ring-1 ring-black/10 focus:outline-2 focus:-outline-offset-1",
+              "focus:outline-ring sm:text-sm dark:ring-white/10",
+              @class,
+              @errors != [] && (@error_class || "ring-destructive focus:outline-destructive")
+            ]}
+            multiple={@multiple}
+            {@rest}
+          >
+            <option :if={@prompt} value="">{@prompt}</option>
+            {Phoenix.HTML.Form.options_for_select(@options, @value)}
+          </select>
+          <svg
+            viewBox="0 0 8 5"
+            width="8"
+            height="5"
+            fill="none"
+            class="pointer-events-none col-start-2 row-start-1 place-self-center text-muted-foreground"
+          >
+            <path d="M.5.5 4 4 7.5.5" stroke="currentColor" />
+          </svg>
+        </div>
       </label>
       <.error :for={msg <- @errors}>{msg}</.error>
     </div>
@@ -261,15 +297,18 @@ defmodule BcResourcesWeb.CoreComponents do
 
   def input(%{type: "textarea"} = assigns) do
     ~H"""
-    <div class="fieldset mb-2">
-      <label for={@id}>
-        <span :if={@label} class="label mb-1">{@label}</span>
+    <div class="mb-4">
+      <label for={@id} class="block">
+        <span :if={@label} class="mb-1.5 block text-sm font-medium text-foreground">{@label}</span>
         <textarea
           id={@id}
           name={@name}
           class={[
-            @class || "w-full textarea",
-            @errors != [] && (@error_class || "textarea-error")
+            "w-full rounded-md bg-background px-3 py-2 text-base text-foreground ring-1 ring-black/10",
+            "placeholder:text-muted-foreground focus:outline-2 focus:-outline-offset-1 focus:outline-ring",
+            "sm:text-sm dark:ring-white/10",
+            @class,
+            @errors != [] && (@error_class || "ring-destructive focus:outline-destructive")
           ]}
           {@rest}
         >{Phoenix.HTML.Form.normalize_value("textarea", @value)}</textarea>
@@ -282,17 +321,20 @@ defmodule BcResourcesWeb.CoreComponents do
   # All other inputs text, datetime-local, url, password, etc. are handled here...
   def input(assigns) do
     ~H"""
-    <div class="fieldset mb-2">
-      <label for={@id}>
-        <span :if={@label} class="label mb-1">{@label}</span>
+    <div class="mb-4">
+      <label for={@id} class="block">
+        <span :if={@label} class="mb-1.5 block text-sm font-medium text-foreground">{@label}</span>
         <input
           type={@type}
           name={@name}
           id={@id}
           value={Phoenix.HTML.Form.normalize_value(@type, @value)}
           class={[
-            @class || "w-full input",
-            @errors != [] && (@error_class || "input-error")
+            "w-full rounded-md bg-background px-3 py-2 text-base text-foreground ring-1 ring-black/10",
+            "placeholder:text-muted-foreground focus:outline-2 focus:-outline-offset-1 focus:outline-ring",
+            "sm:text-sm dark:ring-white/10",
+            @class,
+            @errors != [] && (@error_class || "ring-destructive focus:outline-destructive")
           ]}
           {@rest}
         />
@@ -305,8 +347,8 @@ defmodule BcResourcesWeb.CoreComponents do
   # Helper used by inputs to generate form errors
   defp error(assigns) do
     ~H"""
-    <p class="mt-1.5 flex gap-2 items-center text-sm text-error">
-      <.icon name="hero-exclamation-circle" class="size-5" />
+    <p class="mt-1.5 flex gap-2 items-center text-sm text-destructive">
+      <.icon name="hero-exclamation-circle" class="size-5 shrink-0" />
       {render_slot(@inner_block)}
     </p>
     """
@@ -326,7 +368,7 @@ defmodule BcResourcesWeb.CoreComponents do
         <h1 class="text-lg font-semibold leading-8">
           {render_slot(@inner_block)}
         </h1>
-        <p :if={@subtitle != []} class="text-sm text-base-content/70">
+        <p :if={@subtitle != []} class="text-sm text-muted-foreground">
           {render_slot(@subtitle)}
         </p>
       </div>
@@ -367,34 +409,42 @@ defmodule BcResourcesWeb.CoreComponents do
       end
 
     ~H"""
-    <table class="table table-zebra">
-      <thead>
-        <tr>
-          <th :for={col <- @col}>{col[:label]}</th>
-          <th :if={@action != []}>
-            <span class="sr-only">{gettext("Actions")}</span>
-          </th>
-        </tr>
-      </thead>
-      <tbody id={@id} phx-update={is_struct(@rows, Phoenix.LiveView.LiveStream) && "stream"}>
-        <tr :for={row <- @rows} id={@row_id && @row_id.(row)}>
-          <td
-            :for={col <- @col}
-            phx-click={@row_click && @row_click.(row)}
-            class={@row_click && "hover:cursor-pointer"}
+    <div class="-mx-4 -my-2 overflow-x-auto whitespace-nowrap sm:-mx-6 lg:-mx-8">
+      <div class="inline-block min-w-full px-4 py-2 align-middle sm:px-6 lg:px-8">
+        <table class="w-full text-left text-sm">
+          <thead>
+            <tr class="border-b border-black/10 dark:border-white/10">
+              <th :for={col <- @col} class="px-3 py-3 font-medium text-foreground">{col[:label]}</th>
+              <th :if={@action != []} class="px-3 py-3">
+                <span class="sr-only">{gettext("Actions")}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody
+            id={@id}
+            phx-update={is_struct(@rows, Phoenix.LiveView.LiveStream) && "stream"}
+            class="divide-y divide-black/5 dark:divide-white/10"
           >
-            {render_slot(col, @row_item.(row))}
-          </td>
-          <td :if={@action != []} class="w-0 font-semibold">
-            <div class="flex gap-4">
-              <%= for action <- @action do %>
-                {render_slot(action, @row_item.(row))}
-              <% end %>
-            </div>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+            <tr :for={row <- @rows} id={@row_id && @row_id.(row)}>
+              <td
+                :for={col <- @col}
+                phx-click={@row_click && @row_click.(row)}
+                class={["px-3 py-3 text-foreground", @row_click && "hover:cursor-pointer"]}
+              >
+                {render_slot(col, @row_item.(row))}
+              </td>
+              <td :if={@action != []} class="w-0 px-3 py-3 font-medium">
+                <div class="flex gap-4">
+                  <%= for action <- @action do %>
+                    {render_slot(action, @row_item.(row))}
+                  <% end %>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
     """
   end
 
@@ -414,12 +464,10 @@ defmodule BcResourcesWeb.CoreComponents do
 
   def list(assigns) do
     ~H"""
-    <ul class="list">
-      <li :for={item <- @item} class="list-row">
-        <div class="list-col-grow">
-          <div class="font-bold">{item.title}</div>
-          <div>{render_slot(item)}</div>
-        </div>
+    <ul role="list" class="divide-y divide-black/5 dark:divide-white/10">
+      <li :for={item <- @item} class="py-4">
+        <div class="text-sm font-medium text-foreground">{item.title}</div>
+        <div class="text-sm text-muted-foreground">{render_slot(item)}</div>
       </li>
     </ul>
     """
