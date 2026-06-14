@@ -19,6 +19,7 @@ defmodule BcResourcesWeb.Router do
 
     get "/", PageController, :home
     get "/resources", PageController, :resources
+    get "/events", PageController, :events
   end
 
   # Other scopes may use custom stacks.

@@ -76,6 +76,19 @@ defmodule BcResourcesWeb.Layouts do
               >
                 Resources
               </a>
+              <a
+                href="/events"
+                aria-current={@current_path == "/events" && "page"}
+                class={[
+                  "transition-colors hover:text-foreground",
+                  if(@current_path == "/events",
+                    do: "text-foreground font-medium",
+                    else: "text-muted-foreground"
+                  )
+                ]}
+              >
+                Events
+              </a>
             </nav>
             <.theme_toggle />
           </div>

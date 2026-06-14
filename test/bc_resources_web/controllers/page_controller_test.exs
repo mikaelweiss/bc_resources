@@ -36,4 +36,17 @@ defmodule BcResourcesWeb.PageControllerTest do
     assert html =~ "Teton Cancer Institute — Rexburg"
     assert html =~ "tel:"
   end
+
+  test "GET /events", %{conn: conn} do
+    conn = get(conn, ~p"/events")
+    html = html_response(conn, 200)
+
+    assert html =~ "Upcoming events"
+    assert html =~ "Past events"
+  end
+
+  test "GET /events renders a nav link to /events", %{conn: conn} do
+    conn = get(conn, ~p"/events")
+    assert html_response(conn, 200) =~ ~s(href="/events")
+  end
 end
