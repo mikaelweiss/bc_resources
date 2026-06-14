@@ -1,4 +1,4 @@
-<Layouts.app flash={@flash}>
+<Layouts.app flash={@flash} current_path={@conn.request_path}>
   <section class="px-4 pt-16 pb-12 sm:px-6 sm:pt-24 lg:px-8">
     <div class="mx-auto max-w-5xl">
       <h1 class="max-w-[18ch] text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
@@ -20,17 +20,19 @@
     </div>
   </section>
 
-  <section id="resources" class="border-t border-black/5 px-4 py-12 sm:px-6 sm:py-16 lg:px-8 dark:border-white/10">
+  <section
+    id="resources"
+    class="border-t border-black/5 px-4 py-12 sm:px-6 sm:py-16 lg:px-8 dark:border-white/10"
+  >
     <div class="mx-auto max-w-5xl">
       <h2 class="text-2xl font-semibold tracking-tight">Where would you like to start?</h2>
       <p class="mt-2 max-w-[60ch] text-muted-foreground text-pretty">
         Pick a topic to find plain-language information and links to trusted help.
       </p>
 
-<!-- TODO: point each card's href at its real page as the content is added. -->
       <div class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <a
-          href="#"
+          href="/resources#understanding"
           class="group flex flex-col rounded-xl bg-card p-6 ring-1 ring-black/5 transition-colors hover:bg-accent dark:ring-white/10"
         >
           <.icon name="hero-book-open" class="size-6 shrink-0 text-primary" />
@@ -41,7 +43,7 @@
         </a>
 
         <a
-          href="#"
+          href="/resources#screening"
           class="group flex flex-col rounded-xl bg-card p-6 ring-1 ring-black/5 transition-colors hover:bg-accent dark:ring-white/10"
         >
           <.icon name="hero-magnifying-glass" class="size-6 shrink-0 text-primary" />
@@ -52,7 +54,7 @@
         </a>
 
         <a
-          href="#"
+          href="/resources#support"
           class="group flex flex-col rounded-xl bg-card p-6 ring-1 ring-black/5 transition-colors hover:bg-accent dark:ring-white/10"
         >
           <.icon name="hero-map-pin" class="size-6 shrink-0 text-primary" />
@@ -63,7 +65,7 @@
         </a>
 
         <a
-          href="#"
+          href="/resources#treatment"
           class="group flex flex-col rounded-xl bg-card p-6 ring-1 ring-black/5 transition-colors hover:bg-accent dark:ring-white/10"
         >
           <.icon name="hero-clipboard-document-list" class="size-6 shrink-0 text-primary" />
@@ -74,7 +76,7 @@
         </a>
 
         <a
-          href="#"
+          href="/resources#caregivers"
           class="group flex flex-col rounded-xl bg-card p-6 ring-1 ring-black/5 transition-colors hover:bg-accent dark:ring-white/10"
         >
           <.icon name="hero-users" class="size-6 shrink-0 text-primary" />
@@ -85,7 +87,7 @@
         </a>
 
         <a
-          href="#"
+          href="/resources#financial"
           class="group flex flex-col rounded-xl bg-card p-6 ring-1 ring-black/5 transition-colors hover:bg-accent dark:ring-white/10"
         >
           <.icon name="hero-banknotes" class="size-6 shrink-0 text-primary" />
@@ -98,7 +100,10 @@
     </div>
   </section>
 
-  <section id="help" class="border-t border-black/5 px-4 py-12 sm:px-6 sm:py-16 lg:px-8 dark:border-white/10">
+  <section
+    id="help"
+    class="border-t border-black/5 px-4 py-12 sm:px-6 sm:py-16 lg:px-8 dark:border-white/10"
+  >
     <div class="mx-auto grid max-w-5xl gap-4 lg:grid-cols-[2fr_1fr]">
       <div>
         <h2 class="text-2xl font-semibold tracking-tight">Talk to someone</h2>
@@ -107,11 +112,50 @@
           finding local services.
         </p>
 
-<!-- TODO: replace with verified local contact details (phone, email, hours, partner orgs). -->
         <dl class="mt-6 space-y-4 text-sm">
           <div>
-            <dt class="font-medium text-foreground">Local contact</dt>
-            <dd class="text-muted-foreground">Add a verified phone number or email here.</dd>
+            <dt class="font-medium text-foreground">American Cancer Society (24/7)</dt>
+            <dd>
+              <a
+                href="tel:18002272345"
+                class="text-primary underline underline-offset-2 hover:text-foreground"
+              >
+                1-800-227-2345
+              </a>
+            </dd>
+          </div>
+          <div>
+            <dt class="font-medium text-foreground">Susan G. Komen Breast Care Helpline</dt>
+            <dd>
+              <a
+                href="tel:18774656636"
+                class="text-primary underline underline-offset-2 hover:text-foreground"
+              >
+                1-877-465-6636
+              </a>
+            </dd>
+          </div>
+          <div>
+            <dt class="font-medium text-foreground">CancerCare</dt>
+            <dd>
+              <a
+                href="tel:18008134673"
+                class="text-primary underline underline-offset-2 hover:text-foreground"
+              >
+                1-800-813-4673
+              </a>
+            </dd>
+          </div>
+          <div>
+            <dt class="font-medium text-foreground">Madisonhealth Nurse Navigators (local)</dt>
+            <dd>
+              <a
+                href="tel:2083599848"
+                class="text-primary underline underline-offset-2 hover:text-foreground"
+              >
+                208-359-9848
+              </a>
+            </dd>
           </div>
         </dl>
       </div>
@@ -119,7 +163,9 @@
         <h3 class="font-medium">If it's an emergency</h3>
         <p class="mt-1.5 text-sm text-muted-foreground text-pretty">
           For a medical emergency, call
-          <a href="tel:911" class="font-medium text-foreground underline underline-offset-2">911</a>
+          <a href="tel:911" class="font-medium text-foreground underline underline-offset-2">
+            911
+          </a>
           right away.
         </p>
       </aside>

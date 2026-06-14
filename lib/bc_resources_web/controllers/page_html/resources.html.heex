@@ -1,0 +1,119 @@
+<Layouts.app flash={@flash} current_path={@conn.request_path}>
+  <section class="px-4 pt-16 pb-12 sm:px-6 sm:pt-20 lg:px-8">
+    <div class="mx-auto max-w-5xl">
+      <h1 class="max-w-[20ch] text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
+        Find resources near you
+      </h1>
+      <p class="mt-5 max-w-[60ch] text-lg text-muted-foreground text-pretty">
+        Verified breast cancer resources for Madison County and the surrounding Upper Valley and
+        eastern Idaho region, plus trusted national help — organized by what you need.
+      </p>
+      <p class="mt-4 max-w-[60ch] rounded-lg bg-muted p-4 text-sm text-muted-foreground text-pretty">
+        Details can change — please call ahead to confirm hours, costs, and services before you go.
+      </p>
+
+      <nav aria-label="Resource categories" class="mt-8 flex flex-wrap gap-2">
+        <%= for category <- BcResources.Resources.categories() do %>
+          <a
+            href={"##{category.slug}"}
+            class="rounded-full bg-card px-3 py-1.5 text-sm text-muted-foreground ring-1 ring-black/5 transition-colors hover:bg-accent hover:text-foreground dark:ring-white/10"
+          >
+            {category.title}
+          </a>
+        <% end %>
+      </nav>
+    </div>
+  </section>
+
+  <%= for {category, resources} <- BcResources.Resources.list_by_category() do %>
+    <section
+      id={category.slug}
+      class="scroll-mt-20 border-t border-black/5 px-4 py-12 sm:px-6 sm:py-16 lg:px-8 dark:border-white/10"
+    >
+      <div class="mx-auto max-w-5xl">
+        <div class="flex items-start gap-3">
+          <.icon name={category.icon} class="mt-0.5 size-6 shrink-0 text-primary" />
+          <div>
+            <h2 class="text-2xl font-semibold tracking-tight">{category.title}</h2>
+            <p class="mt-1.5 max-w-[60ch] text-muted-foreground text-pretty">
+              {category.blurb}
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <%= for resource <- resources do %>
+            <div class="flex flex-col rounded-xl bg-card p-6 ring-1 ring-black/5 dark:ring-white/10">
+              <div class="flex items-start justify-between gap-3">
+                <h3 class="font-medium text-pretty">{resource.name}</h3>
+                <span class="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                  {BcResources.Resources.Resource.scope_label(resource.scope)}
+                </span>
+              </div>
+
+              <p class="mt-2 text-sm text-muted-foreground text-pretty">
+                {resource.description}
+              </p>
+
+              <dl class="mt-4 space-y-1.5 text-sm">
+                <%= if resource.phone do %>
+                  <div class="flex gap-2">
+                    <dt class="text-muted-foreground">Phone</dt>
+                    <dd>
+                      <a
+                        href={"tel:" <> String.replace(resource.phone, ~r/\D/, "")}
+                        class="text-primary underline underline-offset-2 hover:text-foreground"
+                      >
+                        {resource.phone}
+                      </a>
+                    </dd>
+                  </div>
+                <% end %>
+                <%= if resource.website do %>
+                  <div class="flex gap-2">
+                    <dt class="text-muted-foreground">Website</dt>
+                    <dd class="min-w-0">
+                      <a
+                        href={resource.website}
+                        target="_blank"
+                        rel="noopener"
+                        class="break-words text-primary underline underline-offset-2 hover:text-foreground"
+                      >
+                        {resource.website}
+                      </a>
+                    </dd>
+                  </div>
+                <% end %>
+                <%= if resource.address do %>
+                  <div class="flex gap-2">
+                    <dt class="text-muted-foreground">Address</dt>
+                    <dd class="text-foreground">{resource.address}</dd>
+                  </div>
+                <% end %>
+                <%= if resource.email do %>
+                  <div class="flex gap-2">
+                    <dt class="text-muted-foreground">Email</dt>
+                    <dd>
+                      <a
+                        href={"mailto:" <> resource.email}
+                        class="break-words text-primary underline underline-offset-2 hover:text-foreground"
+                      >
+                        {resource.email}
+                      </a>
+                    </dd>
+                  </div>
+                <% end %>
+              </dl>
+
+              <%= if resource.note do %>
+                <p class="mt-3 text-xs text-muted-foreground text-pretty">
+                  {resource.note}
+                </p>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </section>
+  <% end %>
+</Layouts.app>

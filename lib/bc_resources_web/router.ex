@@ -18,6 +18,7 @@ defmodule BcResourcesWeb.Router do
     pipe_through :browser
 
     get "/", PageController, :home
+    get "/resources", PageController, :resources
   end
 
   # Other scopes may use custom stacks.

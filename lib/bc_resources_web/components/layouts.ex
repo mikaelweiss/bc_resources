@@ -31,6 +31,10 @@ defmodule BcResourcesWeb.Layouts do
     default: nil,
     doc: "the current [scope](https://hexdocs.pm/phoenix/scopes.html)"
 
+  attr :current_path, :string,
+    default: nil,
+    doc: "the current request path, used to highlight the active nav link"
+
   slot :inner_block, required: true
 
   def app(assigns) do
@@ -44,7 +48,37 @@ defmodule BcResourcesWeb.Layouts do
               Breast Cancer Resources
             </span>
           </a>
-          <.theme_toggle />
+          <div class="flex items-center gap-3 sm:gap-6">
+            <nav aria-label="Primary" class="flex items-center gap-3 text-sm sm:gap-5">
+              <a
+                href="/"
+                aria-current={@current_path == "/" && "page"}
+                class={[
+                  "transition-colors hover:text-foreground",
+                  if(@current_path == "/",
+                    do: "text-foreground font-medium",
+                    else: "text-muted-foreground"
+                  )
+                ]}
+              >
+                Home
+              </a>
+              <a
+                href="/resources"
+                aria-current={@current_path == "/resources" && "page"}
+                class={[
+                  "transition-colors hover:text-foreground",
+                  if(@current_path == "/resources",
+                    do: "text-foreground font-medium",
+                    else: "text-muted-foreground"
+                  )
+                ]}
+              >
+                Resources
+              </a>
+            </nav>
+            <.theme_toggle />
+          </div>
         </div>
       </header>
 
@@ -58,8 +92,10 @@ defmodule BcResourcesWeb.Layouts do
             Community-shared information for the Rexburg area. This site is not medical advice — always talk with your doctor.
           </p>
           <p class="shrink-0">
-            In an emergency, call
-            <a href="tel:911" class="font-medium text-foreground underline underline-offset-2">911</a>.
+            In an emergency, call <a
+              href="tel:911"
+              class="font-medium text-foreground underline underline-offset-2"
+            >911</a>.
           </p>
         </div>
       </footer>
