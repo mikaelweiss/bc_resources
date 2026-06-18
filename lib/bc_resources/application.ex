@@ -9,7 +9,6 @@ defmodule BcResources.Application do
   def start(_type, _args) do
     children = [
       BcResourcesWeb.Telemetry,
-      BcResources.Repo,
       {DNSCluster, query: Application.get_env(:bc_resources, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: BcResources.PubSub},
       # Start a worker by calling: BcResources.Worker.start_link(arg)

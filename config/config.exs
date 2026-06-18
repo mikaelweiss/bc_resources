@@ -7,9 +7,7 @@
 # General application configuration
 import Config
 
-config :bc_resources,
-  ecto_repos: [BcResources.Repo],
-  generators: [timestamp_type: :utc_datetime]
+config :bc_resources, generators: [timestamp_type: :utc_datetime]
 
 # Configure the endpoint
 config :bc_resources, BcResourcesWeb.Endpoint,
