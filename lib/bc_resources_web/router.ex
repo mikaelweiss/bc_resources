@@ -1,6 +1,8 @@
 defmodule BcResourcesWeb.Router do
   use BcResourcesWeb, :router
 
+  forward "/_status", BcResourcesWeb.Status
+
   pipeline :browser do
     plug :accepts, ["html"]
     plug :fetch_session
