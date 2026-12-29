@@ -16,7 +16,10 @@ defmodule BcResourcesWeb.Status do
     [
       {Peep, name: @peep, metrics: metrics()},
       Supervisor.child_spec(
-        {:telemetry_poller, measurements: [{__MODULE__, :measure_live_sockets, []}], period: 15_000, name: BcResourcesWeb.StatusPoller},
+        {:telemetry_poller,
+         measurements: [{__MODULE__, :measure_live_sockets, []}],
+         period: 15_000,
+         name: BcResourcesWeb.StatusPoller},
         id: BcResourcesWeb.StatusPoller
       )
     ]
@@ -39,8 +42,12 @@ defmodule BcResourcesWeb.Status do
         tag_values: &%{route: "LIVE #{inspect(&1.socket.view)} #{&1.event}"}
       ),
       counter("status.errors.count", event_name: [:phoenix, :router_dispatch, :exception]),
-      counter("status.live_event_errors.count", event_name: [:phoenix, :live_view, :handle_event, :exception]),
-      counter("status.live_mount_errors.count", event_name: [:phoenix, :live_view, :mount, :exception]),
+      counter("status.live_event_errors.count",
+        event_name: [:phoenix, :live_view, :handle_event, :exception]
+      ),
+      counter("status.live_mount_errors.count",
+        event_name: [:phoenix, :live_view, :mount, :exception]
+      ),
       last_value("status.vm.memory", event_name: [:vm, :memory], measurement: :total),
       last_value("status.live.sockets", event_name: [:status, :live], measurement: :sockets)
     ]
@@ -68,9 +75,14 @@ defmodule BcResourcesWeb.Status do
   @impl true
   def call(conn, _opts) do
     case {authorized?(conn), conn.path_info} do
-      {true, ["metrics"]} -> reply(conn, "text/plain", Peep.Prometheus.export(Peep.get_all_metrics(@peep)))
-      {true, ["errors"]} -> reply(conn, "application/json", Jason.encode!(recent_errors()))
-      _ -> conn |> send_resp(404, "Not Found") |> halt()
+      {true, ["metrics"]} ->
+        reply(conn, "text/plain", Peep.Prometheus.export(Peep.get_all_metrics(@peep)))
+
+      {true, ["errors"]} ->
+        reply(conn, "application/json", Jason.encode!(recent_errors()))
+
+      _ ->
+        conn |> send_resp(404, "Not Found") |> halt()
     end
   end
 

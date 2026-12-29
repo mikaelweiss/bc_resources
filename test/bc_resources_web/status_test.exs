@@ -13,7 +13,11 @@ defmodule BcResourcesWeb.StatusTest do
 
   test "looks like a missing page without the token", %{conn: conn} do
     assert conn |> get("/_status/metrics") |> response(404)
-    assert conn |> put_req_header("authorization", "Bearer wrong") |> get("/_status/errors") |> response(404)
+
+    assert conn
+           |> put_req_header("authorization", "Bearer wrong")
+           |> get("/_status/errors")
+           |> response(404)
   end
 
   test "serves metrics with the token", %{conn: conn} do

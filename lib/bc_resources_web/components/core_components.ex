@@ -119,8 +119,7 @@ defmodule BcResourcesWeb.CoreComponents do
 
     variants = %{
       "primary" => "bg-primary text-primary-foreground hover:bg-primary/90",
-      nil =>
-        "bg-muted text-foreground ring-1 ring-black/5 hover:bg-accent dark:ring-white/10"
+      nil => "bg-muted text-foreground ring-1 ring-black/5 hover:bg-accent dark:ring-white/10"
     }
 
     assigns =
